@@ -1,0 +1,6 @@
+# Local databases created by tests or manual runs
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3

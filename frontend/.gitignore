@@ -1,0 +1,13 @@
+# Package manager output
+node_modules/
+.pnpm-store/
+
+# Bundler caches
+.vite/
+.cache/
+*.tsbuildinfo
+
+# Local environment files
+.env
+.env.*
+!.env.example

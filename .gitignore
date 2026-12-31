@@ -1,0 +1,58 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Agent and chat session folders
+.freebuff/
+.cloud-attachments/
+
+# Rust build output
+/target/
+**/target/
+**/*.rs.bk
+*.pdb
+rustc-ice-*.txt
+**/mutants.out*/
+
+# Frontend tooling
+node_modules/
+.pnpm-store/
+.vite/
+.cache/
+*.tsbuildinfo
+logs/
+*.log
+
+# Local runtime state written by SOLEXA at run time
+solexa-store.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+
+# Packaged installers (publish these through GitHub Releases)
+*.msi
+*.exe
+*.dmg
+*.deb
+*.rpm
+*.AppImage
+
+# Note: dist/ stays tracked on purpose. It holds the bundled frontend that
+# src-tauri/tauri.conf.json loads through "frontendDist": "../dist".
