@@ -2,6 +2,7 @@
 name = "solexa-core"
 version = "3.0.0"
 edition = "2021"
+license = "PolyForm-Noncommercial-1.0.0"
 description = "Core local-first investigation, SQLite persistence, security, research, reasoning, and telemetry engine for SOLEXA Desktop."
 
 [dependencies]

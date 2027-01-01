@@ -5,7 +5,7 @@ Local-first investigation workspace for evidence-driven research, built with Rus
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 SOLEXA is a desktop application for structured investigations. You create an investigation, add evidence you already have (local files or approved URLs), hash it with SHA-256 and run a deterministic analysis pipeline that needs no AI model. All state stays on your machine. Network access happens only through the actions you start, such as a configured AI provider, a web search or an approved URL fetch.
 
@@ -40,6 +40,7 @@ The screenshots were captured from the bundled frontend (`dist/`) served on a lo
 ├── .github/
 │   ├── ISSUE_TEMPLATE/          # Bug report, feature request, contact links
 │   ├── workflows/ci.yml         # Format, lint, test and build on Windows
+│   ├── workflows/release.yml    # Windows, Linux and macOS release packages
 │   ├── dependabot.yml           # Weekly Cargo and Actions updates
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── crates/
@@ -88,7 +89,7 @@ Build the app:
 cargo tauri build
 ```
 
-The command compiles the workspace and writes the MSI and NSIS installers to `target/release/bundle/`.
+The command builds the bundle targets configured for the current platform. On Windows, it writes MSI and NSIS installers to `target/release/bundle/`. The release workflow builds Windows MSI/NSIS, Linux AppImage/DEB/RPM, and macOS DMG/app bundles.
 
 Run from source:
 
@@ -126,6 +127,8 @@ Provider settings, including API keys entered in the provider form, are saved in
 - [Contributing](CONTRIBUTING.md): development setup, checks and commit conventions
 - [Security policy](SECURITY.md): reporting a vulnerability and the controls in `solexa-core`
 
+Run **Release desktop app** from the Actions tab on `main` to package the current source against the latest existing tag. The workflow does not move or recreate the tag.
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE).

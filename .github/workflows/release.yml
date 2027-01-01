@@ -1,0 +1,148 @@
+name: Release desktop app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  resolve-tag:
+    name: Find latest tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.latest-tag.outputs.tag }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve latest tag
+        id: latest-tag
+        run: echo "tag=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.platform }} installers
+    needs: resolve-tag
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Linux
+            os: ubuntu-22.04
+            bundles: appimage,deb,rpm
+            artifact-path: |
+              target/release/bundle/appimage/*.AppImage
+              target/release/bundle/deb/*.deb
+              target/release/bundle/rpm/*.rpm
+          - platform: Windows
+            os: windows-latest
+            bundles: msi,nsis
+            artifact-path: |
+              target/release/bundle/msi/*.msi
+              target/release/bundle/nsis/*.exe
+          - platform: macOS
+            os: macos-latest
+            bundles: app,dmg
+            artifact-path: |
+              target/release/bundle/dmg/*.dmg
+              SOLEXA-*.app.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source selected for this workflow run
+        uses: actions/checkout@v7
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            build-essential \
+            curl \
+            file \
+            libayatana-appindicator3-dev \
+            libfuse2 \
+            libssl-dev \
+            libwebkit2gtk-4.1-dev \
+            libxdo-dev \
+            librsvg2-dev \
+            patchelf \
+            wget
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --locked --version "^2"
+
+      - name: Build installers
+        run: cargo tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Package macOS app bundle
+        if: runner.os == 'macOS'
+        env:
+          TAG: ${{ needs.resolve-tag.outputs.tag }}
+        run: ditto -c -k --sequesterRsrc --keepParent target/release/bundle/macos/SOLEXA.app "SOLEXA-${TAG}-macos.app.zip"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solexa-${{ matrix.platform }}
+          path: ${{ matrix.artifact-path }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish GitHub release
+    needs: [resolve-tag, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v7
+
+      - name: Download installers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: solexa-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Include license
+        run: cp LICENSE release-assets/LICENSE
+
+      - name: Create checksums
+        working-directory: release-assets
+        run: sha256sum * > SHA256SUMS
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+          TAG: ${{ needs.resolve-tag.outputs.tag }}
+        run: |
+          NOTES="Windows MSI and NSIS installers, Linux AppImage/DEB/RPM packages, and macOS DMG and app bundle built from commit ${SOURCE_SHA}. Licensed under the PolyForm Noncommercial License 1.0.0. The existing release tag ${TAG} is unchanged."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "SOLEXA Desktop ${TAG}" \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "SOLEXA Desktop ${TAG}" \
+              --notes "$NOTES"
+          fi
