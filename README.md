@@ -40,6 +40,7 @@ The screenshots were captured from the bundled frontend (`dist/`) served on a lo
 ├── .github/
 │   ├── ISSUE_TEMPLATE/          # Bug report, feature request, contact links
 │   ├── workflows/ci.yml         # Format, lint, test and build on Windows
+│   ├── workflows/release.yml    # Windows, Linux and macOS release packages
 │   ├── dependabot.yml           # Weekly Cargo and Actions updates
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── crates/
@@ -88,7 +89,7 @@ Build the app:
 cargo tauri build
 ```
 
-The command compiles the workspace and writes the MSI and NSIS installers to `target/release/bundle/`.
+The command builds the bundle targets configured for the current platform. On Windows, it writes MSI and NSIS installers to `target/release/bundle/`. The release workflow builds Windows MSI/NSIS, Linux AppImage/DEB/RPM, and macOS DMG/app bundles.
 
 Run from source:
 
@@ -125,6 +126,8 @@ Provider settings, including API keys entered in the provider form, are saved in
 - [Architecture](docs/ARCHITECTURE.md): layers, core modules, data flow, persistence and the IPC surface
 - [Contributing](CONTRIBUTING.md): development setup, checks and commit conventions
 - [Security policy](SECURITY.md): reporting a vulnerability and the controls in `solexa-core`
+
+Run **Release desktop app** from the Actions tab on `main` to package the current source against the latest existing tag. The workflow does not move or recreate the tag.
 
 ## License
 
