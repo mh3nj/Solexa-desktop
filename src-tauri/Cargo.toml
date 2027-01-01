@@ -13,4 +13,4 @@ serde_json = "1.0"
 solexa-core = { path = "../crates/solexa-core" }
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-autostart = "2"
-rfd = "0.15"
+rfd = "0.18"
