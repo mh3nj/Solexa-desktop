@@ -5,7 +5,7 @@ Local-first investigation workspace for evidence-driven research, built with Rus
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 SOLEXA is a desktop application for structured investigations. You create an investigation, add evidence you already have (local files or approved URLs), hash it with SHA-256 and run a deterministic analysis pipeline that needs no AI model. All state stays on your machine. Network access happens only through the actions you start, such as a configured AI provider, a web search or an approved URL fetch.
 
@@ -131,4 +131,4 @@ Run **Release desktop app** from the Actions tab on `main` to package the curren
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Licensed under the PolyForm Noncommercial License 1.0.0. See [LICENSE](LICENSE).

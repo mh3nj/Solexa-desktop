@@ -128,4 +128,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "SOLEXA Desktop ${TAG}" \
-            --notes "Windows MSI and NSIS installers, Linux AppImage/DEB/RPM packages, and macOS DMG and app bundle built from commit ${SOURCE_SHA}. The existing release tag ${TAG} is unchanged."
+            --notes "Windows MSI and NSIS installers, Linux AppImage/DEB/RPM packages, and macOS DMG and app bundle built from commit ${SOURCE_SHA}. Licensed under the PolyForm Noncommercial License 1.0.0. The existing release tag ${TAG} is unchanged."
