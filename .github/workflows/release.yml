@@ -107,12 +107,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out release source
+        uses: actions/checkout@v7
+
       - name: Download installers
         uses: actions/download-artifact@v4
         with:
           pattern: solexa-*
           merge-multiple: true
           path: release-assets
+
+      - name: Include license
+        run: cp LICENSE release-assets/LICENSE
 
       - name: Create checksums
         working-directory: release-assets
@@ -124,8 +130,19 @@ jobs:
           SOURCE_SHA: ${{ github.sha }}
           TAG: ${{ needs.resolve-tag.outputs.tag }}
         run: |
-          gh release create "$TAG" release-assets/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
-            --title "SOLEXA Desktop ${TAG}" \
-            --notes "Windows MSI and NSIS installers, Linux AppImage/DEB/RPM packages, and macOS DMG and app bundle built from commit ${SOURCE_SHA}. Licensed under the PolyForm Noncommercial License 1.0.0. The existing release tag ${TAG} is unchanged."
+          NOTES="Windows MSI and NSIS installers, Linux AppImage/DEB/RPM packages, and macOS DMG and app bundle built from commit ${SOURCE_SHA}. Licensed under the PolyForm Noncommercial License 1.0.0. The existing release tag ${TAG} is unchanged."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "SOLEXA Desktop ${TAG}" \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "SOLEXA Desktop ${TAG}" \
+              --notes "$NOTES"
+          fi
